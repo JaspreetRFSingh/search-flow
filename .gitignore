@@ -1,0 +1,60 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+*.orig
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# Docker
+docker-compose.override.yml
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+*.tfvars
+.terraform/
+.terraform.lock.hcl
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.local
+
+# CLAude / Qwen
+.claude/
+.qwen/
+
+# Coverage
+coverage/
+*.exec
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
