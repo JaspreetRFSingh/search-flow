@@ -1,0 +1,66 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ingestion-service
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 500MB
+      enabled: true
+
+  kafka:
+    bootstrap-servers: localhost:9093
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: true
+        acks: all
+        retries: 3
+        batch.size: 16384
+        linger.ms: 1
+        buffer.memory: 33554432
+        max.in.flight.requests.per.connection: 5
+        compression.type: lz4
+
+searchflow:
+  kafka:
+    bootstrap-servers: localhost:9093
+    topics:
+      document-ingestion: document-ingestion
+      document-indexing: document-indexing
+      telemetry-metrics: telemetry-metrics
+
+  elasticsearch:
+    hosts:
+      - http://localhost:9200
+    index-prefix: searchflow
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      kafkaProducer:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+
+logging:
+  level:
+    com.searchflow: DEBUG
+    org.apache.kafka: WARN
+    org.springframework.kafka: INFO
