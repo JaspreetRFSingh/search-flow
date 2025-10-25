@@ -1,0 +1,70 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: search-service
+
+  kafka:
+    bootstrap-servers: localhost:9093
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      group-id: search-service-consumer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 500
+      max-poll-interval-ms: 300000
+      session-timeout-ms: 30000
+      heartbeat-interval-ms: 10000
+    listener:
+      concurrency: 3
+      ack-mode: manual_immediate
+
+searchflow:
+  kafka:
+    bootstrap-servers: localhost:9093
+    topics:
+      document-ingestion: document-ingestion
+      document-indexing: document-indexing
+    consumer:
+      group-id: search-service-consumer
+      concurrency: 3
+
+  elasticsearch:
+    hosts:
+      - http://localhost:9200
+    username: elastic
+    password: ""
+    index-prefix: searchflow
+    connection-timeout: 5s
+    socket-timeout: 30s
+    max-connections: 100
+    index:
+      number-of-shards: 3
+      number-of-replicas: 1
+      refresh-interval: "1s"
+      analysis:
+        analyzer:
+          default-analyzer: standard
+          content-analyzer: content_analyzer
+          title-analyzer: title_analyzer
+
+  grpc:
+    server:
+      port: 9083
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.searchflow: DEBUG
+    org.elasticsearch: WARN
+    co.elastic.clients: INFO

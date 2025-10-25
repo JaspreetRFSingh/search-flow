@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package com.searchflow.search.proto;
+
+option java_multiple_files = true;
+option java_package = "com.searchflow.search.grpc.proto";
+option java_outer_classname = "SearchServiceProto";
+
+service SearchService {
+  rpc Search (SearchRequest) returns (SearchResponse);
+  rpc Suggest (SuggestRequest) returns (SuggestResponse);
+  rpc HealthCheck (HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message SearchRequest {
+  string query = 1;
+  string tenant_id = 2;
+  repeated string fields = 3;
+  map<string, string> filters = 4;
+  repeated SortField sort_fields = 5;
+  int32 page = 6;
+  int32 page_size = 7;
+  repeated string facets = 8;
+  bool highlight = 9;
+  double min_score = 10;
+}
+
+message SortField {
+  string field = 1;
+  SortOrder order = 2;
+}
+
+enum SortOrder {
+  SORT_ORDER_UNSPECIFIED = 0;
+  ASC = 1;
+  DESC = 2;
+}
+
+message SearchResponse {
+  int64 total_hits = 1;
+  double max_score = 2;
+  repeated SearchResult results = 3;
+  map<string, FacetList> facets = 4;
+  int64 query_time_ms = 5;
+}
+
+message SearchResult {
+  string id = 1;
+  string tenant_id = 2;
+  string title = 3;
+  string content = 4;
+  string content_type = 5;
+  int64 file_size = 6;
+  double score = 7;
+  map<string, string> metadata = 8;
+  map<string, HighlightList> highlights = 9;
+}
+
+message FacetList {
+  repeated FacetEntry entries = 1;
+}
+
+message FacetEntry {
+  string label = 1;
+  int64 count = 2;
+}
+
+message HighlightList {
+  repeated string fragments = 1;
+}
+
+message SuggestRequest {
+  string prefix = 1;
+  string tenant_id = 2;
+  int32 limit = 3;
+  string field = 4;
+}
+
+message SuggestResponse {
+  repeated string suggestions = 1;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  string status = 1;
+  int64 timestamp = 2;
+}
