@@ -1,0 +1,56 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: observability-service
+
+  kafka:
+    bootstrap-servers: localhost:9093
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      group-id: observability-service-consumer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 1000
+    listener:
+      concurrency: 3
+      ack-mode: manual_immediate
+
+searchflow:
+  kafka:
+    bootstrap-servers: localhost:9093
+    topics:
+      telemetry-metrics: telemetry-metrics
+      telemetry-traces: telemetry-traces
+      telemetry-logs: telemetry-logs
+
+  clickhouse:
+    url: jdbc:clickhouse://localhost:8123/searchflow_metrics
+    username: searchflow
+    password: searchflow_secret
+
+  cassandra:
+    contact-points: localhost
+    port: 9042
+    local-datacenter: datacenter1
+    keyspace: searchflow_traces
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+logging:
+  level:
+    com.searchflow: DEBUG
+    org.apache.kafka: WARN
