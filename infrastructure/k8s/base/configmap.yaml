@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: searchflow-config
+  namespace: searchflow
+  labels:
+    app: searchflow
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "kafka.searchflow.svc.cluster.local:9092"
+  ELASTICSEARCH_HOSTS: "http://elasticsearch.searchflow.svc.cluster.local:9200"
+  POSTGRES_HOST: "postgres.searchflow.svc.cluster.local"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "searchflow"
+  MONGODB_URI: "mongodb://mongodb.searchflow.svc.cluster.local:27017/searchflow"
+  REDIS_HOST: "redis.searchflow.svc.cluster.local"
+  REDIS_PORT: "6379"
+  MINIO_ENDPOINT: "http://minio.searchflow.svc.cluster.local:9000"
+  CLICKHOUSE_URL: "jdbc:clickhouse://clickhouse.searchflow.svc.cluster.local:8123/searchflow_metrics"
+  CASSANDRA_CONTACT_POINTS: "cassandra.searchflow.svc.cluster.local"
+  LOG_LEVEL: "INFO"
+  ENVIRONMENT: "production"
